@@ -1,0 +1,7 @@
+{
+  "name": "Konfrensi Wanita Bijak",
+  "description": "Sistem registrasi event dengan validasi kuota, pembayaran bukti transfer, QR code generator, dan sistem admin check-in.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

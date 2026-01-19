@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistem registrasi event Konfrensi Wanita Bijak Indonesia dengan validasi kuota dan pembayaran digital.">
+    <meta property="og:title" content="Konfrensi Wanita Bijak Indonesia">
+    <meta property="og:description" content="Bergabunglah dalam konferensi yang akan mengubahkan hidup dan pelayanan Anda. Registrasi sekarang!">
+    <meta property="og:type" content="website">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✤</text></svg>">
+
+    <title>Konfrensi Wanita Bijak Indonesia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QRCode Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- QR Scanner -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- HTML2Canvas (Untuk Download Tiket) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            800: '#86198f',
+                            900: '#701a75',
+                        },
+                        gold: {
+                            500: '#d4af37',
+                            600: '#b4941f'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Lato', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+        
+        body { 
+            font-family: 'Lato', sans-serif; 
+            /* Background Image User Provided */
+            background-image: url('https://lh3.googleusercontent.com/pw/AP1GczMF_yntukDf6J6q5cxDDCTUkj-Meweg-752B0yj7pG7n-bzJXwJlQXbV45uHQ7m5r9XOo85yl7XsMX9ATrfkkr3Zg8MviMt3BAaxMOmeCHKttzs2dDPJ1fyekhKSaQHl__GZMI1VJSiji_0WlCE5FWO1w=w800-h450-s-no-gm?authuser=0');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .glass-dark {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #c026d3;
+            box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.1);
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #c026d3;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .hidden-view { display: none !important; }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar Glass -->
+    <nav class="glass sticky top-0 z-50 shadow-sm transition-all duration-300">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer group" onclick="window.location.hash='/'">
+                <span class="text-brand-800 text-3xl transition-transform group-hover:rotate-12">✤</span>
+                <div class="flex flex-col leading-tight">
+                    <span class="font-bold text-lg tracking-wide text-brand-900 font-serif">KWBI</span>
+                    <span class="text-[10px] text-slate-500 tracking-widest uppercase">Wanita Bijak</span>
+                </div>
+            </div>
+            <button onclick="toggleAdmin()" class="px-4 py-1 rounded-full text-xs font-semibold text-brand-800 border border-brand-200 hover:bg-brand-50 transition uppercase tracking-wider">
+                Admin Area
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main id="app" class="flex-grow max-w-5xl mx-auto w-full px-4 py-8 md:py-12">
+        <!-- Views will be injected here -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-auto py-8 text-center text-slate-600 glass border-t border-white/40">
+        <p class="font-serif italic text-lg text-brand-900 mb-2">"Bangkit & Bercahaya"</p>
+        <p class="text-xs uppercase tracking-widest opacity-70">&copy; 2026 Konfrensi Wanita Bijak Indonesia</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /**
+         * CONFIGURATION
+         */
+        const API_URL = "https://script.google.com/macros/s/AKfycbyGrW46tDa7SdYjo7zyT-hP_aSaxF5GcMATINHgOVRcMVNGrwIVRKNCT_QOPICNal-x/exec"; 
+
+        // --- STATE & ROUTER ---
+        const state = {
+            ticket: null,
+            adminToken: localStorage.getItem('admin_session') || null,
+            scanResult: null
+        };
+
+        async function router(route = window.location.hash.slice(1) || '/') {
+            const app = document.getElementById('app');
+            // Transition effect could go here
+            
+            // Extract query params for Ticket View
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // ROUTING LOGIC
+            if (route === '/' && urlParams.has('id')) {
+                renderTicketView(urlParams.get('id'), urlParams.get('token'));
+            } else if (route === '/') {
+                renderHome();
+            } else if (route === '/register') {
+                renderRegister();
+            } else if (route.startsWith('/ticket')) {
+                if(state.ticket) renderTicketResult(state.ticket);
+                else renderHome();
+            } else if (route.startsWith('/admin')) {
+                if (!state.adminToken) renderAdminLogin();
+                else renderAdminDashboard(route);
+            }
+            
+            // Scroll to top
+            window.scrollTo(0,0);
+        }
+
+        window.addEventListener('hashchange', () => router());
+        window.addEventListener('load', () => router());
+
+        // --- VIEWS ---
+
+        function renderHome() {
+            document.getElementById('app').innerHTML = `
+                <div class="fade-in-up">
+                    <div class="glass-dark rounded-[2.5rem] shadow-2xl p-8 md:p-16 text-center max-w-3xl mx-auto border border-white">
+                        <span class="inline-block py-1 px-3 rounded-full bg-brand-100 text-brand-800 text-xs font-bold tracking-widest mb-6 uppercase">Event Tahunan 2026</span>
+                        
+                        <h1 class="text-5xl md:text-7xl font-bold text-brand-900 leading-tight mb-6 drop-shadow-sm">
+                            <span class="italic font-normal block text-4xl md:text-5xl mb-2 text-slate-600">Konfrensi</span>
+                            Wanita Bijak<br/>Indonesia
+                        </h1>
+                        
+                        <p class="text-lg md:text-xl text-slate-600 mb-10 max-w-xl mx-auto leading-relaxed">
+                            Sebuah panggilan untuk wanita Indonesia bangkit, berdampak, dan menjadi pembawa perubahan dalam keluarga dan bangsa.
+                        </p>
+                        
+                        <div class="flex flex-col md:flex-row justify-center gap-4 mb-12">
+                            <button onclick="window.location.hash = '/register'" class="bg-gradient-to-r from-brand-600 to-brand-800 text-white px-10 py-4 rounded-full text-lg font-bold shadow-lg shadow-brand-500/30 hover:shadow-brand-500/50 hover:-translate-y-1 transition-all duration-300">
+                                Registrasi Sekarang
+                            </button>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                            <div class="bg-white/50 p-4 rounded-2xl border border-white/60">
+                                <div class="text-sm text-slate-500 uppercase tracking-wide mb-1">Early Bird</div>
+                                <div class="text-2xl font-serif font-bold text-brand-800">Rp 300.000</div>
+                                <div class="text-xs text-slate-400">s/d 31 Mei 2026</div>
+                            </div>
+                            <div class="bg-white/50 p-4 rounded-2xl border border-white/60">
+                                <div class="text-sm text-slate-500 uppercase tracking-wide mb-1">Normal Price</div>
+                                <div class="text-2xl font-serif font-bold text-slate-800">Rp 450.000</div>
+                                <div class="text-xs text-slate-400">s/d 5 Agt 2026</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRegister() {
+            // Check Date Logic
+            const now = new Date();
+            const closeDate = new Date("2026-08-05T23:59:59");
+            if (now > closeDate) {
+                document.getElementById('app').innerHTML = `
+                    <div class="glass rounded-3xl p-10 text-center max-w-xl mx-auto fade-in-up">
+                        <div class="text-6xl mb-4">🔒</div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Pendaftaran Ditutup</h2>
+                        <p class="text-slate-600 mb-6">Mohon maaf, periode pendaftaran telah berakhir.</p>
+                        <button onclick="window.location.hash='/'" class="text-brand-600 font-bold hover:underline">Kembali ke Beranda</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const isEarlyBird = now <= new Date("2026-05-31T23:59:59");
+            const ticketPrice = isEarlyBird ? 300000 : 450000;
+
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-3xl mx-auto glass-dark p-8 md:p-12 rounded-[2rem] shadow-xl fade-in-up relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-brand-400 to-brand-600"></div>
+                    
+                    <button onclick="window.location.hash='/'" class="absolute top-4 left-6 text-slate-400 hover:text-brand-700 font-bold text-sm transition flex items-center gap-1">
+                         ← Kembali
+                    </button>
+
+                    <div class="text-center mb-10 mt-6">
+                        <h2 class="text-3xl md:text-4xl font-bold text-brand-900 mb-2">Formulir Registrasi</h2>
+                        <p class="text-slate-500">Isi data diri Anda dengan benar untuk mendapatkan E-Ticket.</p>
+                    </div>
+                    
+                    <form id="regForm" onsubmit="handleRegister(event, ${ticketPrice})" class="space-y-8">
+                        <!-- Data Diri Section -->
+                        <div class="bg-white/40 p-6 rounded-2xl border border-white/50">
+                            <h3 class="text-lg font-bold text-brand-800 mb-4 flex items-center gap-2">
+                                <span class="bg-brand-100 p-1 rounded text-lg">👤</span> Data Diri
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nama Lengkap</label>
+                                    <input type="text" name="nama" required class="w-full glass-input rounded-xl p-3 focus:outline-none" placeholder="Sesuai KTP">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nomor WhatsApp</label>
+                                    <input type="tel" name="telp" required class="w-full glass-input rounded-xl p-3 focus:outline-none" placeholder="08xxxxxxxx">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tanggal Lahir</label>
+                                    <input type="date" name="tgl_lahir" required class="w-full glass-input rounded-xl p-3 focus:outline-none text-slate-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Asal Area / Kota</label>
+                                    <input type="text" name="area" required class="w-full glass-input rounded-xl p-3 focus:outline-none" placeholder="Contoh: Jakarta Barat">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Workshop Section -->
+                        <div class="bg-white/40 p-6 rounded-2xl border border-white/50">
+                            <h3 class="text-lg font-bold text-brand-800 mb-4 flex items-center gap-2">
+                                <span class="bg-brand-100 p-1 rounded text-lg">🎓</span> Pilihan Workshop
+                            </h3>
+                            <div class="space-y-3">
+                                <label class="flex items-center p-4 glass-input rounded-xl cursor-pointer hover:bg-white/80 transition group">
+                                    <input type="radio" name="workshop" value="Leadership Workshop" required class="accent-brand-600 w-5 h-5">
+                                    <div class="ml-4">
+                                        <span class="block font-bold text-slate-800 group-hover:text-brand-700">Leadership Workshop</span>
+                                        <span class="text-xs text-slate-500">Membangun karakter kepemimpinan yang berintegritas. (Quota: 250)</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center p-4 glass-input rounded-xl cursor-pointer hover:bg-white/80 transition group">
+                                    <input type="radio" name="workshop" value="Young Generation Workshop" class="accent-brand-600 w-5 h-5">
+                                    <div class="ml-4">
+                                        <span class="block font-bold text-slate-800 group-hover:text-brand-700">Young Generation Workshop</span>
+                                        <span class="text-xs text-slate-500">Mempersiapkan generasi muda yang berdampak. (Quota: 100)</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center p-4 glass-input rounded-xl cursor-pointer hover:bg-white/80 transition group">
+                                    <input type="radio" name="workshop" value="Family Workshop" class="accent-brand-600 w-5 h-5">
+                                    <div class="ml-4">
+                                        <span class="block font-bold text-slate-800 group-hover:text-brand-700">Family Workshop</span>
+                                        <span class="text-xs text-slate-500">Membangun keluarga yang harmonis dan ilahi. (Quota: 150)</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Pembayaran Section -->
+                        <div class="bg-white/40 p-6 rounded-2xl border border-white/50">
+                            <h3 class="text-lg font-bold text-brand-800 mb-4 flex items-center gap-2">
+                                <span class="bg-brand-100 p-1 rounded text-lg">💳</span> Pembayaran
+                            </h3>
+                            
+                            <div class="bg-gradient-to-br from-brand-900 to-brand-700 text-white p-6 rounded-2xl mb-6 shadow-lg relative overflow-hidden">
+                                <div class="absolute -right-10 -top-10 bg-white/10 w-40 h-40 rounded-full blur-2xl"></div>
+                                <p class="text-brand-100 text-sm uppercase tracking-widest mb-1">Bank Transfer</p>
+                                <p class="text-2xl font-mono font-bold tracking-wide mb-4">BCA 8125060052</p>
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <p class="text-brand-200 text-xs">Total Tagihan</p>
+                                        <p class="text-3xl font-serif font-bold" id="displayTotal">Rp ${ticketPrice.toLocaleString('id-ID')}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Metode Bayar</label>
+                                    <div class="flex gap-4">
+                                        <label class="flex items-center cursor-pointer">
+                                            <input type="radio" name="tipe_bayar" value="Full" checked onchange="updateTotal(this.value, ${ticketPrice})" class="accent-brand-600 w-4 h-4">
+                                            <span class="ml-2 font-medium">Full (100%)</span>
+                                        </label>
+                                        <label class="flex items-center cursor-pointer">
+                                            <input type="radio" name="tipe_bayar" value="DP" onchange="updateTotal(this.value, ${ticketPrice})" class="accent-brand-600 w-4 h-4">
+                                            <span class="ml-2 font-medium">DP (50%)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Upload Bukti Transfer</label>
+                                    <input type="file" id="buktiBayar" accept="image/*,application/pdf" required class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-brand-100 file:text-brand-700 hover:file:bg-brand-200 transition cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4">
+                            <button type="submit" id="btnSubmit" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-1 duration-300 flex justify-center items-center gap-2">
+                                <span id="btnText">Konfirmasi Pendaftaran</span>
+                                <div id="btnLoad" class="loader hidden-view" style="border-top-color: white;"></div>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        // --- HANDLER: REGISTER ---
+        async function handleRegister(e, ticketPrice) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmit');
+            const btnText = document.getElementById('btnText');
+            const btnLoad = document.getElementById('btnLoad');
+            const form = e.target;
+            const fileInput = document.getElementById('buktiBayar');
+
+            if(fileInput.files.length === 0) return alert("Pilih file bukti bayar");
+
+            // UI Loading
+            btn.disabled = true;
+            btnText.textContent = "Sedang Memproses...";
+            btnLoad.classList.remove('hidden-view');
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            try {
+                // Convert File to Base64
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                
+                reader.onloadend = async function() {
+                    const base64String = reader.result; // Data URL full string
+                    
+                    const payload = {
+                        nama: form.nama.value,
+                        nomor_telp: form.telp.value,
+                        tanggal_lahir: form.tgl_lahir.value,
+                        area: form.area.value,
+                        workshop: form.workshop.value,
+                        tipe_pembayaran: form.tipe_bayar.value,
+                        fileBase64: base64String,
+                        fileMimeType: file.type
+                    };
+
+                    // Send to Apps Script
+                    const res = await fetch(API_URL + "?action=register", {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await res.json();
+
+                    if(result.status === 'success') {
+                        state.ticket = result.data;
+                        window.location.hash = `/ticket`;
+                    } else {
+                        alert("Gagal: " + result.message);
+                        btn.disabled = false;
+                        btnText.textContent = "Konfirmasi Pendaftaran";
+                        btnLoad.classList.add('hidden-view');
+                        btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                    }
+                };
+                reader.readAsDataURL(file);
+
+            } catch (err) {
+                alert("Terjadi kesalahan jaringan.");
+                console.error(err);
+                btn.disabled = false;
+                btnText.textContent = "Konfirmasi Pendaftaran";
+                btnLoad.classList.add('hidden-view');
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+            }
+        }
+
+        function updateTotal(type, price) {
+            const total = type === 'DP' ? price * 0.5 : price;
+            document.getElementById('displayTotal').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        // --- TICKET VIEWS ---
+        async function renderTicketView(id, token) {
+             document.getElementById('app').innerHTML = `<div class="flex flex-col items-center justify-center mt-20 gap-4"><div class="loader" style="width: 40px; height: 40px;"></div><p class="text-white font-bold text-shadow">Memuat Tiket...</p></div>`;
+             
+             try {
+                const res = await fetch(`${API_URL}?action=ticket&id=${id}&token=${token}`);
+                const json = await res.json();
+                
+                if(json.status === 'success') {
+                    renderTicketResult(json.data);
+                } else {
+                    document.getElementById('app').innerHTML = `<div class="glass p-8 rounded-xl text-center text-red-500 mt-20 max-w-md mx-auto font-bold">${json.message}</div>`;
+                }
+             } catch(e) {
+                 alert("Gagal memuat tiket");
+             }
+        }
+
+        function renderTicketResult(data) {
+            document.getElementById('app').innerHTML = `
+                <div class="fade-in-up">
+                    <div id="ticket-card" class="max-w-md mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden relative border-4 border-gold-500">
+                        <!-- Decorative Header -->
+                        <div class="bg-brand-900 p-6 text-center relative overflow-hidden">
+                             <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 10px 10px;"></div>
+                            <h2 class="text-2xl font-serif font-bold text-gold-500 mb-1 tracking-widest relative z-10">E-TICKET</h2>
+                            <p class="text-[10px] tracking-[0.2em] text-white uppercase relative z-10">Konfrensi Wanita Bijak</p>
+                        </div>
+                        
+                        <div class="p-8 text-center bg-white relative">
+                            <!-- Watermark -->
+                            <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+                                <span class="text-9xl font-serif">✤</span>
+                            </div>
+
+                            <div class="flex justify-center mb-8 relative z-10">
+                                <div class="p-3 bg-white border-2 border-dashed border-brand-200 rounded-xl shadow-inner">
+                                    <div id="qrcode"></div>
+                                </div>
+                            </div>
+
+                            <h1 class="text-3xl font-serif font-bold text-slate-900 mb-2 relative z-10 leading-none">${data.nama}</h1>
+                            
+                            <div class="inline-block px-4 py-1 rounded-full bg-brand-50 border border-brand-100 mb-8 mt-2 relative z-10">
+                                <span class="text-sm font-bold text-brand-700 uppercase tracking-wide">${data.workshop}</span>
+                            </div>
+
+                            <div class="space-y-4 text-sm text-left border-t border-slate-100 pt-6 relative z-10">
+                                <div class="flex justify-between items-center group">
+                                    <span class="text-slate-400 font-medium text-xs uppercase tracking-wider">Kota / Area</span>
+                                    <span class="font-bold text-slate-700">${data.area}</span>
+                                </div>
+                                 <div class="flex justify-between items-center group">
+                                    <span class="text-slate-400 font-medium text-xs uppercase tracking-wider">Status Bayar</span>
+                                    <span class="font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">${data.tipe_pembayaran}</span>
+                                </div>
+                                <div class="flex justify-between items-center group">
+                                    <span class="text-slate-400 font-medium text-xs uppercase tracking-wider">Terdaftar</span>
+                                    <span class="font-bold text-slate-700">${new Date(data.tanggal_registrasi).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'})}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Tear-off look footer -->
+                        <div class="bg-slate-50 p-4 text-center border-t border-dashed border-slate-300 relative">
+                            <div class="absolute -top-3 left-0 w-full flex justify-between px-2">
+                                ${Array(15).fill('<div class="w-4 h-4 bg-slate-200 rounded-full -mt-2"></div>').join('')}
+                            </div>
+                            <p class="text-[10px] text-slate-400 uppercase tracking-widest mt-2">
+                                Tunjukkan QR Code ini kepada panitia saat registrasi ulang
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center gap-3 mt-8 flex-wrap">
+                        <button onclick="downloadTicket(event)" class="bg-brand-600 text-white px-6 py-3 rounded-full font-bold shadow-lg hover:bg-brand-700 hover:-translate-y-1 transition flex items-center gap-2">
+                             <span>💾</span> Simpan Tiket
+                        </button>
+                        <button onclick="window.print()" class="bg-white/20 text-white px-6 py-3 rounded-full font-bold shadow-lg backdrop-blur-sm hover:bg-white/30 hover:-translate-y-1 transition flex items-center gap-2">
+                             <span>🖨️</span> Print
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Generate QR
+            setTimeout(() => {
+                new QRCode(document.getElementById("qrcode"), {
+                    text: data.qr_payload,
+                    width: 140,
+                    height: 140,
+                    colorDark : "#701a75", // Brand Color
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            }, 100);
+        }
+
+        // --- DOWNLOAD TICKET ---
+        function downloadTicket(event) {
+            const btn = event.currentTarget;
+            const originalText = btn.innerHTML;
+            const element = document.getElementById("ticket-card");
+
+            // UX Loading
+            btn.innerHTML = "<span>⏳</span> Memproses...";
+            btn.disabled = true;
+
+            html2canvas(element, {
+                scale: 3, // High resolution
+                backgroundColor: null,
+                useCORS: true
+            }).then(canvas => {
+                // Create download link
+                const link = document.createElement('a');
+                link.download = 'Tiket-KWBI-2026.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                
+                // Restore Button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error(err);
+                alert("Maaf, gagal menyimpan gambar otomatis. Silakan screenshot manual.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        // --- ADMIN SYSTEM ---
+
+        function toggleAdmin() {
+            window.location.hash = '/admin';
+        }
+
+        function renderAdminLogin() {
+            document.getElementById('app').innerHTML = `
+                <div class="max-w-sm mx-auto mt-20 glass p-8 rounded-2xl shadow-xl fade-in-up">
+                    <h2 class="text-2xl font-bold text-center mb-6 text-brand-900">Admin Access</h2>
+                    <input type="password" id="adminPass" placeholder="Enter PIN" class="w-full p-4 bg-white/50 border border-white rounded-xl mb-4 text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <button onclick="loginAdmin()" class="w-full bg-brand-800 text-white p-3 rounded-xl font-bold hover:bg-brand-900 transition shadow-lg">Login</button>
+                    <button onclick="window.location.hash='/'" class="w-full mt-4 text-slate-500 text-sm hover:text-slate-800">Cancel</button>
+                </div>
+            `;
+        }
+
+        function loginAdmin() {
+            const p = document.getElementById('adminPass').value;
+            if(p === '1234') {
+                localStorage.setItem('admin_session', 'true');
+                state.adminToken = 'true';
+                renderAdminDashboard('/admin');
+            } else {
+                alert("Password salah");
+            }
+        }
+
+        function renderAdminDashboard(currentRoute) {
+            const content = currentRoute === '/admin' ? `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div onclick="window.location.hash='/admin/checkin'" class="glass p-8 rounded-2xl shadow hover:shadow-xl hover:-translate-y-1 cursor-pointer transition text-center border-t-4 border-green-500 group">
+                        <div class="text-4xl mb-3 group-hover:scale-110 transition">📲</div>
+                        <h3 class="text-xl font-bold mb-2 text-slate-800">Check-in Event</h3>
+                        <p class="text-slate-500 text-sm">Scan QR peserta untuk masuk.</p>
+                    </div>
+                    <div onclick="window.location.hash='/admin/meal'" class="glass p-8 rounded-2xl shadow hover:shadow-xl hover:-translate-y-1 cursor-pointer transition text-center border-t-4 border-orange-500 group">
+                        <div class="text-4xl mb-3 group-hover:scale-110 transition">🍽️</div>
+                        <h3 class="text-xl font-bold mb-2 text-slate-800">Konsumsi</h3>
+                        <p class="text-slate-500 text-sm">Scan QR untuk pengambilan makan/snack.</p>
+                    </div>
+                     <div onclick="window.location.hash='/admin/data'" class="glass p-8 rounded-2xl shadow hover:shadow-xl hover:-translate-y-1 cursor-pointer transition text-center border-t-4 border-blue-500 group">
+                        <div class="text-4xl mb-3 group-hover:scale-110 transition">📊</div>
+                        <h3 class="text-xl font-bold mb-2 text-slate-800">Data Peserta</h3>
+                        <p class="text-slate-500 text-sm">Lihat daftar dan status pembayaran.</p>
+                    </div>
+                </div>
+                <div class="text-center mt-10">
+                    <button onclick="logoutAdmin()" class="px-6 py-2 rounded-full bg-red-50 text-red-600 font-bold hover:bg-red-100 transition shadow">Logout Admin</button>
+                </div>
+            ` : (currentRoute === '/admin/checkin' ? renderScanner('checkin') 
+              : (currentRoute === '/admin/meal' ? renderScanner('meal') 
+              : renderAdminData()));
+
+            document.getElementById('app').innerHTML = `
+                <div class="fade-in-up">
+                    <div class="mb-8 flex items-center justify-between glass p-4 rounded-xl">
+                        <div class="flex items-center gap-4">
+                            <button onclick="window.location.hash='/admin'" class="bg-white/50 px-4 py-2 rounded-lg text-sm font-bold hover:bg-white text-brand-800 transition">← Menu</button>
+                            <h2 class="text-xl font-bold uppercase tracking-wider text-slate-600">Admin Dashboard</h2>
+                        </div>
+                        <div class="text-xs font-mono bg-slate-100 px-2 py-1 rounded">System Active</div>
+                    </div>
+                    ${content}
+                </div>
+            `;
+            
+            if(currentRoute.includes('checkin') || currentRoute.includes('meal')) {
+                startScanner(currentRoute.includes('checkin') ? 'checkin' : 'meal');
+            } else if (currentRoute.includes('data')) {
+                fetchAdminData();
+            }
+        }
+        
+        function logoutAdmin() {
+            localStorage.removeItem('admin_session');
+            state.adminToken = null;
+            window.location.hash = '/';
+        }
+
+        // --- SCANNER & ACTIONS ---
+        let html5QrcodeScanner;
+
+        function renderScanner(type) {
+            return `
+                <div class="glass p-6 rounded-2xl shadow-xl max-w-lg mx-auto">
+                    <h3 class="text-center font-bold mb-4 border-b border-slate-200 pb-4 text-brand-900 text-lg">
+                        ${type === 'checkin' ? 'SCAN CHECK-IN' : 'SCAN KONSUMSI'}
+                    </h3>
+                    <div id="reader" class="overflow-hidden rounded-xl border-2 border-slate-200"></div>
+                    <div id="scanResult" class="mt-4 hidden-view">
+                        <!-- Result injected here -->
+                    </div>
+                </div>
+            `;
+        }
+
+        function startScanner(mode) {
+            setTimeout(() => {
+                html5QrcodeScanner = new Html5Qrcode("reader");
+                const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+                
+                html5QrcodeScanner.start({ facingMode: "environment" }, config, async (decodedText) => {
+                    html5QrcodeScanner.pause();
+                    await processScan(decodedText, mode);
+                }).catch(err => console.log(err));
+            }, 100);
+        }
+
+        async function processScan(payload, mode) {
+            const parts = payload.split(':');
+            if(parts[0] !== 'REG' || parts.length !== 3) {
+                alert("QR Code Tidak Valid");
+                html5QrcodeScanner.resume();
+                return;
+            }
+
+            const id = parts[1];
+            const token = parts[2];
+            
+            const resDiv = document.getElementById('scanResult');
+            resDiv.classList.remove('hidden-view');
+            resDiv.innerHTML = `<div class="loader mx-auto"></div>`;
+
+            try {
+                const lookupRes = await fetch(`${API_URL}?action=admin_lookup&id=${id}&token=${token}`);
+                const json = await lookupRes.json();
+                
+                if(json.status === 'success') {
+                    const u = json.data.user;
+                    const c = json.data.coupons;
+                    
+                    if (mode === 'checkin') {
+                        resDiv.innerHTML = `
+                            <div class="bg-green-50 p-6 rounded-xl text-center border border-green-200 shadow-inner">
+                                <h4 class="font-bold text-xl text-green-900">${u.nama}</h4>
+                                <p class="text-sm text-green-700 mb-4">${u.area} | ${u.workshop}</p>
+                                <div class="mb-4 text-sm bg-white p-3 rounded border border-green-100">
+                                    Status: <span class="${u.status_masuk === 'Sudah' ? 'text-green-600 font-bold' : 'text-slate-500'}">${u.status_masuk === 'Sudah' ? 'Sudah Masuk' : 'Belum Masuk'}</span>
+                                    <br/>Bayar: ${u.tipe_bayar} (Rp ${u.nominal.toLocaleString()}) <a href="${u.bukti_url}" target="_blank" class="text-blue-500 underline font-bold">Lihat Bukti</a>
+                                </div>
+                                <button onclick="doCheckin('${id}', '${token}')" ${u.status_masuk === 'Sudah' ? 'disabled class="bg-gray-300 text-white w-full py-3 rounded-xl font-bold"' : 'class="bg-green-600 text-white w-full py-3 rounded-xl hover:bg-green-700 font-bold shadow-lg"'} >
+                                    ${u.status_masuk === 'Sudah' ? 'SUDAH CHECK-IN' : 'KONFIRMASI MASUK'}
+                                </button>
+                                <button onclick="resetScan()" class="mt-3 text-sm text-slate-400 underline hover:text-slate-600">Scan Lagi</button>
+                            </div>
+                        `;
+                    } else {
+                        const btnClass = "w-full py-3 rounded-xl mb-2 font-bold text-white transition shadow-sm text-sm";
+                        const active = "bg-orange-500 hover:bg-orange-600";
+                        const disabled = "bg-gray-300 cursor-not-allowed";
+
+                        resDiv.innerHTML = `
+                            <div class="bg-orange-50 p-6 rounded-xl text-center border border-orange-200 shadow-inner">
+                                <h4 class="font-bold text-lg text-orange-900 mb-4">${u.nama}</h4>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="doMeal('${id}', '${token}', 'snack_noon')" class="${btnClass} ${c.snack_noon ? disabled : active}" ${c.snack_noon ? 'disabled' : ''}>
+                                        Snack Siang ${c.snack_noon ? '✓' : ''}
+                                    </button>
+                                    <button onclick="doMeal('${id}', '${token}', 'lunch')" class="${btnClass} ${c.lunch ? disabled : active}" ${c.lunch ? 'disabled' : ''}>
+                                        Makan Siang ${c.lunch ? '✓' : ''}
+                                    </button>
+                                    <button onclick="doMeal('${id}', '${token}', 'snack_night')" class="${btnClass} ${c.snack_night ? disabled : active}" ${c.snack_night ? 'disabled' : ''}>
+                                        Snack Malam ${c.snack_night ? '✓' : ''}
+                                    </button>
+                                    <button onclick="doMeal('${id}', '${token}', 'dinner')" class="${btnClass} ${c.dinner ? disabled : active}" ${c.dinner ? 'disabled' : ''}>
+                                        Makan Malam ${c.dinner ? '✓' : ''}
+                                    </button>
+                                </div>
+                                <button onclick="resetScan()" class="mt-4 text-sm text-slate-400 underline hover:text-slate-600">Scan Lagi</button>
+                            </div>
+                        `;
+                    }
+                } else {
+                    resDiv.innerHTML = `<p class="text-red-500 text-center font-bold bg-red-50 p-4 rounded-xl border border-red-100">Data tidak ditemukan / QR Invalid</p><button onclick="resetScan()" class="block mx-auto mt-2 underline">Reset</button>`;
+                }
+            } catch(e) {
+                alert("Error lookup data");
+                resetScan();
+            }
+        }
+
+        async function doCheckin(id, token) {
+             const res = await fetch(API_URL + "?action=admin_checkin", {
+                 method: 'POST',
+                 body: JSON.stringify({id, token})
+             });
+             const json = await res.json();
+             alert(json.message);
+             processScan(`REG:${id}:${token}`, 'checkin');
+        }
+
+        async function doMeal(id, token, item) {
+             const res = await fetch(API_URL + "?action=admin_meal", {
+                 method: 'POST',
+                 body: JSON.stringify({id, token, item})
+             });
+             const json = await res.json();
+             alert(json.message);
+             processScan(`REG:${id}:${token}`, 'meal');
+        }
+
+        function resetScan() {
+            document.getElementById('scanResult').classList.add('hidden-view');
+            html5QrcodeScanner.resume();
+        }
+
+        // --- ADMIN DATA TABLE ---
+        function renderAdminData() {
+            return `
+                <div class="glass rounded-xl shadow p-6">
+                    <div class="mb-4">
+                        <input type="text" id="searchInput" onkeyup="fetchAdminData()" placeholder="Cari nama peserta..." class="w-full glass-input p-3 rounded-lg border border-slate-200">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-brand-50 text-brand-800 font-bold uppercase tracking-wider text-xs">
+                                <tr>
+                                    <th class="p-4 rounded-tl-lg">Nama</th>
+                                    <th class="p-4">Workshop</th>
+                                    <th class="p-4">Bayar</th>
+                                    <th class="p-4">Check-in</th>
+                                    <th class="p-4 rounded-tr-lg">Kupon (SS/L/SM/D)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="bg-white/50">
+                                <tr><td colspan="5" class="p-8 text-center"><div class="loader mx-auto"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function fetchAdminData() {
+            const search = document.getElementById('searchInput') ? document.getElementById('searchInput').value : '';
+            const res = await fetch(`${API_URL}?action=admin_list&search=${search}`);
+            const json = await res.json();
+            
+            const tbody = document.getElementById('tableBody');
+            if(json.data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 italic">Tidak ada data ditemukan</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = json.data.map(row => `
+                <tr class="border-b border-slate-100 hover:bg-white/80 transition">
+                    <td class="p-4 font-medium text-slate-800">${row.nama}<br/><span class="text-xs text-slate-400">${row.telp}</span></td>
+                    <td class="p-4 text-slate-600">${row.workshop}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded text-xs font-bold ${row.status_bayar === 'Terkirim' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}">
+                            ${row.tipe_bayar}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        ${row.status_masuk === 'Sudah' ? '<span class="text-green-600 font-bold bg-green-50 px-2 py-1 rounded">✓ Masuk</span>' : '<span class="text-slate-300">-</span>'}
+                    </td>
+                    <td class="p-4 font-mono text-xs tracking-widest">
+                        <span class="${row.coupons.sn ? 'text-green-600' : 'text-slate-200'} text-lg">●</span>
+                        <span class="${row.coupons.l ? 'text-green-600' : 'text-slate-200'} text-lg">●</span>
+                        <span class="${row.coupons.sng ? 'text-green-600' : 'text-slate-200'} text-lg">●</span>
+                        <span class="${row.coupons.d ? 'text-green-600' : 'text-slate-200'} text-lg">●</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
